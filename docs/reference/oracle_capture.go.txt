@@ -1,0 +1,19 @@
+package engine
+import("os";"path/filepath";"encoding/json";"fmt";"sync";"strings")
+var captureMutex sync.Mutex
+var captureSeq int
+type captureData struct {Rule string; Name string; Mode string; Input []byte; Output []byte; Files map[string][]byte; Companion map[string][]byte; Notes []string}
+func capture(rule,path,mode string, in,out []byte,notes []string, companions []plan){
+ root:=os.Getenv("ORFIX_ORACLE_OUT"); if root==""{return}; if !strings.Contains(path,"/tmp/"){return}
+ if len(out)==0{out=in}; files:=map[string][]byte{}; total:=0
+ filepath.WalkDir(filepath.Dir(path),func(p string,d os.DirEntry,e error)error{if e!=nil||d.IsDir()||p==path{return nil}; st,e:=d.Info();if e!=nil||!st.Mode().IsRegular()||st.Size()>1000000||total>2000000{return nil};b,e:=os.ReadFile(p);if e==nil{r,_:=filepath.Rel(filepath.Dir(path),p);files[r]=b;total+=len(b)};return nil})
+ cp:=map[string][]byte{};for _,p:=range companions {r,_:=filepath.Rel(filepath.Dir(path),p.path);cp[r]=p.patched}
+ c:=captureData{rule,filepath.Base(path),mode,in,out,files,cp,notes};b,e:=json.Marshal(c);if e!=nil{return}; captureMutex.Lock();defer captureMutex.Unlock();captureSeq++;os.WriteFile(filepath.Join(root,fmt.Sprintf("%04d.json",captureSeq)),b,0644)
+}
+func transformINI(p string,b []byte)([]byte,[]string,[]string){o,c,m:=orig_transformINI(p,b);capture("basic",p,"",b,o,m,nil);return o,c,m}
+func transformEnhanced(p string,b []byte,l string)([]byte,[]string,[]string){o,c,m:=orig_transformEnhanced(p,b,l);capture("enhanced",p,l,b,o,m,nil);return o,c,m}
+func transformSafeTexFx(p string,b []byte)([]byte,[]string,[]string){o,c,m:=orig_transformSafeTexFx(p,b);capture("texfx",p,"",b,o,m,nil);return o,c,m}
+func v421ComplexMaterial(p string,b []byte)([]byte,[]string,[]string){o,c,m:=orig_v421ComplexMaterial(p,b);capture("complex",p,"",b,o,m,nil);return o,c,m}
+func v421DynamicMaterial(p string,b []byte)([]byte,[]string,[]string){o,c,m:=orig_v421DynamicMaterial(p,b);capture("dynamic",p,"",b,o,m,nil);return o,c,m}
+func analyzeFaceINI(p string,b []byte)faceAnalysis{r:=orig_analyzeFaceINI(p,b);capture("face",p,"",b,r.patched,r.manual,nil);return r}
+func planMaterialRepair(p string,b []byte,mode string)materialDecision{r:=orig_planMaterialRepair(p,b,mode);capture("pipeline",p,mode,b,r.patched,r.manual,r.companions);return r}

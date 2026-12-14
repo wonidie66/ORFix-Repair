@@ -1,0 +1,20 @@
+ORFix Repair V5.0.0 — actual verification (2026-11-27 UTC+08)
+Environment: Linux amd64, Python 3.13.5, pytest 9.0.2; frozen Go oracle Go 1.23.2 using temporary standard-library engine module.
+
+Reference: V4.2.1 Refactor Stage1 source ZIP, SHA256 427e589f65a13059c93df7b935bd4aae03735e292b871a0b49eb95170724f0b0.
+Legacy instrumentation: captured 267 calls from synthetic regression tests; deduplicated by rule, mode, filename, input/output and resource fixture files to 182 records. Counts: basic 46, enhanced 28, safe TexFx 11, complex 34, dynamic 20, face 22, pipeline 21. All exact bytes matched (including companion data for pipeline). These are rule invocations, not 182 independently game-tested Mods.
+Frozen Go suite with private sample env: passed; export golden normal + face bytes. Python real tests both matched SHA256 exactly and completed preview -> normal -> face -> rollback, with normal and face idempotence. Private assets not shipped.
+
+........................................................................ [ 36%]
+........................................................................ [ 72%]
+........................................s...............                 [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_qml_smoke.py:4: PySide6 not installed; Windows build script requires this smoke test
+199 passed, 1 skipped in 0.99s
+
+Local Python bytecode compile/CLI --help: passed.
+Native QML loading and GUI interactions: not run, PySide6 absent.
+PyInstaller Windows x64 single EXE: not built in this environment. Build.ps1 requires source and frozen QML smoke tests and fails if these fail.
+PowerShell and Windows DPI/native dialog: not run.
+V5 in-game rendering: not run.
+No upload/release to GitHub or Drive performed.

@@ -1,0 +1,8 @@
+........................................................................ [ 31%]
+........................................................................ [ 63%]
+............................................................ss.....s.... [ 95%]
+...........                                                              [100%]
+=========================== short test summary info ============================
+SKIPPED [2] tests/test_golden.py:34: original private Mod not distributed
+SKIPPED [1] tests/test_qml_smoke.py:4: PySide6 not installed; Windows build script requires this smoke test
+224 passed, 3 skipped in 0.87s

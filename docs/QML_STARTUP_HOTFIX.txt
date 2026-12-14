@@ -1,0 +1,3 @@
+V5.0.0 QML startup hotfix
+2026-11-27
+Fixed invalid semicolon after object-valued background binding in ui/Main.qml. No engine files changed. Includes prior Python runtime detection hotfix. QML runtime load requires Windows/PySide6 verification.

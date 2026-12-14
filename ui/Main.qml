@@ -6,7 +6,7 @@ ApplicationWindow {
     objectName: "ORFixNativeWindow"
     visible: true
     width: 830; height: 570; minimumWidth: 780; minimumHeight: 550
-    title: "ORFix Repair V5.0.0"
+    title: "ORFix Repair V5.1.2"
     color: "#f5f5f7"
     font.family: "Microsoft YaHei UI"
     property bool logsOpen: false
@@ -52,7 +52,7 @@ ApplicationWindow {
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 32; anchors.rightMargin: 32; spacing: 11
                     Image { source: "assets/logo.png"; Layout.preferredWidth: 42; Layout.preferredHeight: 42; fillMode: Image.PreserveAspectFit }
-                    ColumnLayout { spacing: 3; Text { text: "ORFix Repair"; color: "#202024"; font.pixelSize: 17; font.bold: true } Text { text: "V5.0.0"; color: "#74747a"; font.pixelSize: 12 } }
+                    ColumnLayout { spacing: 3; Text { text: "ORFix Repair"; color: "#202024"; font.pixelSize: 17; font.bold: true } Text { text: "V5.1.2"; color: "#74747a"; font.pixelSize: 12 } }
                     Item { Layout.fillWidth: true }
                     LiquidGlass {
                         cornerRadius: 20; Layout.preferredWidth: 132; Layout.preferredHeight: 40

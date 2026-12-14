@@ -2,6 +2,7 @@
 from ..parser import *
 from ..diagnostics import decision
 from collections import defaultdict
+from .call_guard import CallGuard
 
 TEX_RUN=re.compile(r'run\s*=\s*CommandList\\TexFx\\Transparency(?:\.[01])?',re.I)
 
@@ -95,6 +96,7 @@ def enhanced(d):
     roots={s.key for s in d.sections if outfit(d,s)}; reach,_=d.reachable(roots)
     # Shared local commands can affect unrecognized / non-character draws.
     other,_=d.reachable({s.key for s in d.sections if s.key.startswith(('textureoverride','shaderoverride','customshader','present')) and s.key not in roots})
+    guard=CallGuard(d)
     hastex=any('commandlist\\texfx\\' in code(l).lower() for l in d.lines)
     for s in d.sections:
         if s.key not in reach or s.key.startswith('commandlist') and s.key in other:continue
@@ -107,6 +109,12 @@ def enhanced(d):
             if not group:return
             kind,reason=classify(d,group)
             if kind and not hasfix and not inserted:
+                veto=guard.check(s,kind)
+                if veto:
+                    status,checks,why=veto
+                    logs.append(decision(d,s,'SAFE-002',status,checks+[f'绑定组第 {group[0][0]+1} 行'],why))
+                    group=[];hasfix=False;mask=-1
+                    return
                 anchor=max(group[-1][0],mask);ind=re.match(r'[ \t]*',d.lines[group[0][0]])[0]
                 q=Patch()
                 if s.key.startswith('commandlist') and hastex and mask<0:q.add('after',anchor,ind+'ps-t69 = null')

@@ -15,8 +15,11 @@ def cli(args):
     print(json.dumps(asdict(r),ensure_ascii=False,indent=2,default=str));return 1 if r.errors else 0
 
 def main():
-    p=argparse.ArgumentParser(description='ORFix Repair V5.0.0 native desktop / CLI')
-    p.add_argument('action',nargs='?',choices=['preview','normal','face','rollback']);p.add_argument('directory',nargs='?');p.add_argument('--confirm-face',action='store_true');p.add_argument('--merge-latest',action='store_true');p.add_argument('--self-test-output');p.add_argument('--safe-ui',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description='ORFix Repair V5.1.2 native desktop / CLI')
+    p.add_argument('action',nargs='?',choices=['preview','normal','face','rollback']);p.add_argument('directory',nargs='?');p.add_argument('--confirm-face',action='store_true');p.add_argument('--merge-latest',action='store_true');p.add_argument('--self-test-output');p.add_argument('--safe-ui',action='store_true');p.add_argument('--update-hashes',action='store_true');a=p.parse_args()
+    if a.update_hashes:
+        from engine.identity import update_database
+        result=update_database(force=True);print(result);return int(result.startswith('retained:'))
     if a.action:
         if not a.directory:p.error('directory is required')
         return cli(a)
@@ -30,6 +33,9 @@ def main():
     from PySide6.QtQuickControls2 import QQuickStyle
     from ui.controller import Controller
     app=QApplication(sys.argv[:1]);app.setOrganizationName('ORFixRepair');app.setApplicationName('ORFix Repair');app.setWindowIcon(QIcon(str(BASE/'ui/assets/icon.ico')));QQuickStyle.setStyle('Basic')
+    if not a.self_test_output:
+        from engine.identity import start_update
+        start_update()
     controller=Controller();engine=QQmlApplicationEngine();engine.rootContext().setContextProperty('backend',controller)
     shader = None
     if not a.safe_ui and os.environ.get('QT_QUICK_BACKEND','').lower() != 'software' and not os.environ.get('ORFIX_SAFE_UI'):
